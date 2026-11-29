@@ -1,0 +1,39 @@
+# ============================================================
+# KishanPortal — .gitignore
+# ============================================================
+
+# ── Java / IntelliJ IDEA ────────────────────────────────────
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+.idea/
+out/
+target/
+*.log
+
+# ── Database / Credentials ──────────────────────────────────
+# Never commit DB passwords or connection strings!
+*.env
+.env
+config.properties
+db.properties
+secrets.properties
+database.properties
+
+# ── OS Files ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Web App / Node (if added later) ──────────────────────────
+node_modules/
+dist/
+.vite/
+*.local
+
+# ── Logs ─────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*

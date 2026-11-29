@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KishanPortal — Smart Farming Web App</title>
+  <meta name="description" content="KishanPortal — India's smartest digital farming assistant. Get crop advisory, disease diagnosis, real-time weather, market prices, pest alerts and more."/>
+  <meta name="keywords" content="kisan portal, farmer app, crop advisory, disease diagnosis, market prices, farming India"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>"/>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ── NAVBAR ──────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="navbar-logo">🌾</div>
+    <div>
+      <div class="navbar-title" data-t="appName">KishanPortal</div>
+      <div class="navbar-subtitle" data-t="appSubtitle">Smart Farming</div>
+    </div>
+  </div>
+  <div class="navbar-actions">
+    <button class="btn-icon" id="themeBtn" onclick="toggleTheme()" title="Toggle Theme">🌙</button>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">हिंदी</button>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ── APP LAYOUT ──────────────────────────────────────── -->
+<div class="app-layout">
+
+  <!-- ── SIDEBAR ──────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-label" data-t="navigation">NAVIGATION</div>
+
+    <div class="nav-item" data-nav="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">🏠</span><span data-t="dashboard">Dashboard</span>
+    </div>
+    <div class="nav-item" data-nav="weather" onclick="navigate('weather')">
+      <span class="nav-icon">🌤️</span><span data-t="weather">Weather</span>
+    </div>
+
+    <div class="sidebar-label" data-t="tools" style="margin-top:20px">TOOLS</div>
+
+    <div class="nav-item" data-nav="crop" onclick="navigate('crop')">
+      <span class="nav-icon">🌱</span><span data-t="cropAdvisory">Crop Advisory</span>
+    </div>
+    <div class="nav-item" data-nav="disease" onclick="navigate('disease')">
+      <span class="nav-icon">🔬</span><span data-t="diseaseDiag">Disease Diagnosis</span>
+    </div>
+    <div class="nav-item" data-nav="expense" onclick="navigate('expense')">
+      <span class="nav-icon">💰</span><span data-t="expenseTracker">Expense Tracker</span>
+    </div>
+    <div class="nav-item" data-nav="market" onclick="navigate('market')">
+      <span class="nav-icon">📈</span><span data-t="marketPrices">Market Prices</span>
+    </div>
+    <div class="nav-item" data-nav="fertilizer" onclick="navigate('fertilizer')">
+      <span class="nav-icon">🌿</span><span data-t="fertSeed">Fertilizer & Seed</span>
+    </div>
+    <div class="nav-item" data-nav="pest" onclick="navigate('pest')">
+      <span class="nav-icon">🐛</span><span data-t="pestAlerts">Pest Alerts</span>
+    </div>
+    <div class="nav-item" data-nav="equipment" onclick="navigate('equipment')">
+      <span class="nav-icon">🚜</span><span data-t="equipRental">Equipment Rental</span>
+    </div>
+    <div class="nav-item" data-nav="schemes" onclick="navigate('schemes')">
+      <span class="nav-icon">🏛️</span><span data-t="farmerSchemes">Farmer Schemes</span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ─────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ════════════════════════════════════════
+         SECTION: DASHBOARD
+         ════════════════════════════════════════ -->
+    <section class="section active" id="section-dashboard">
+      <div class="page-header">
+        <h1 data-t="welcomeBack">Welcome back, Farmer! 🌾</h1>
+        <p data-t="dashSubtitle">Here's what's happening on your farm today.</p>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon green">💰</div>
+          <div class="stat-label" data-t="totalIncome">Total Income</div>
+          <div class="stat-value" id="dashIncome">₹0.00</div>
+          <div class="stat-sub">From expense tracker</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon red">📊</div>
+          <div class="stat-label" data-t="totalExpenses">Total Expenses</div>
+          <div class="stat-value" id="dashExpense">₹0.00</div>
+          <div class="stat-sub">Recorded expenses</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon blue">🏦</div>
+          <div class="stat-label" data-t="netBalance">Net Balance</div>
+          <div class="stat-value" id="dashNet">₹0.00</div>
+          <div class="stat-sub">Income minus expenses</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-icon gold">🌾</div>
+          <div class="stat-label">Crop Varieties</div>
+          <div class="stat-value">30+</div>
+          <div class="stat-sub">In advisory database</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon purple">🏛️</div>
+          <div class="stat-label">Govt. Schemes</div>
+          <div class="stat-value">17</div>
+          <div class="stat-sub">Central + State schemes</div>
+        </div>
+      </div>
+
+      <!-- Feature Cards -->
+      <div class="page-header" style="margin-top:8px">
+        <h2 style="font-size:1.2rem;font-weight:700;color:var(--text-primary)" data-t="featuresTitle">Quick Access</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card" onclick="navigate('weather')" style="--fc-color:linear-gradient(135deg,hsl(200,80%,50%),hsl(220,70%,45%));--fc-bg:hsl(200,80%,94%)">
+          <div class="fc-icon">🌤️</div>
+          <div class="fc-title" data-t="weather">Weather</div>
+          <div class="fc-desc">Real-time weather & 3-day forecast for any city in India via Open-Meteo API.</div>
+          <div class="fc-footer"><span class="fc-tag">Live API</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('crop')" style="--fc-color:linear-gradient(135deg,hsl(142,76%,36%),hsl(160,70%,32%));--fc-bg:hsl(142,76%,93%)">
+          <div class="fc-icon">🌱</div>
+          <div class="fc-title" data-t="cropAdvisory">Crop Advisory</div>
+          <div class="fc-desc">Get crop recommendations based on your soil type, season and state.</div>
+          <div class="fc-footer"><span class="fc-tag">Expert DB</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('disease')" style="--fc-color:linear-gradient(135deg,hsl(0,80%,55%),hsl(15,80%,50%));--fc-bg:hsl(0,80%,95%)">
+          <div class="fc-icon">🔬</div>
+          <div class="fc-title" data-t="diseaseDiag">Disease Diagnosis</div>
+          <div class="fc-desc">Identify crop diseases from symptoms and get chemical + organic treatments.</div>
+          <div class="fc-footer"><span class="fc-tag">20 Symptoms</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('expense')" style="--fc-color:linear-gradient(135deg,hsl(142,70%,40%),hsl(170,65%,36%));--fc-bg:hsl(142,70%,94%)">
+          <div class="fc-icon">💰</div>
+          <div class="fc-title" data-t="expenseTracker">Expense Tracker</div>
+          <div class="fc-desc">Track farm income and expenses with auto-summary and search.</div>
+          <div class="fc-footer"><span class="fc-tag">Local Storage</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('market')" style="--fc-color:linear-gradient(135deg,hsl(38,92%,50%),hsl(25,90%,45%));--fc-bg:hsl(38,92%,94%)">
+          <div class="fc-icon">📈</div>
+          <div class="fc-title" data-t="marketPrices">Market Prices</div>
+          <div class="fc-desc">View crop mandi prices by state. Up-to-date MSP and market rates.</div>
+          <div class="fc-footer"><span class="fc-tag">29 States</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('fertilizer')" style="--fc-color:linear-gradient(135deg,hsl(120,60%,40%),hsl(90,65%,36%));--fc-bg:hsl(120,60%,94%)">
+          <div class="fc-icon">🌿</div>
+          <div class="fc-title" data-t="fertSeed">Fertilizer & Seed</div>
+          <div class="fc-desc">Get fertilizer dosage and best seed variety for your crop and soil.</div>
+          <div class="fc-footer"><span class="fc-tag">Expert DB</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('pest')" style="--fc-color:linear-gradient(135deg,hsl(25,95%,55%),hsl(0,85%,55%));--fc-bg:hsl(25,95%,94%)">
+          <div class="fc-icon">🐛</div>
+          <div class="fc-title" data-t="pestAlerts">Pest Alerts</div>
+          <div class="fc-desc">State-wise pest and disease alerts with actionable control measures.</div>
+          <div class="fc-footer"><span class="fc-tag">State-wise</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('equipment')" style="--fc-color:linear-gradient(135deg,hsl(220,70%,55%),hsl(240,65%,50%));--fc-bg:hsl(220,70%,94%)">
+          <div class="fc-icon">🚜</div>
+          <div class="fc-title" data-t="equipRental">Equipment Rental</div>
+          <div class="fc-desc">Search, rent & manage token queues for farm equipment like tractors.</div>
+          <div class="fc-footer"><span class="fc-tag">Token Queue</span><span class="fc-arrow">→</span></div>
+        </div>
+        <div class="feature-card" onclick="navigate('schemes')" style="--fc-color:linear-gradient(135deg,hsl(270,70%,55%),hsl(290,65%,50%));--fc-bg:hsl(270,70%,94%)">
+          <div class="fc-icon">🏛️</div>
+          <div class="fc-title" data-t="farmerSchemes">Farmer Schemes</div>
+          <div class="fc-desc">Check eligibility for 17+ government schemes like PM-KISAN, KCC, PMFBY.</div>
+          <div class="fc-footer"><span class="fc-tag">17 Schemes</span><span class="fc-arrow">→</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: WEATHER
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-weather">
+      <div class="page-header">
+        <h1>🌤️ <span data-t="weather">Weather</span></h1>
+        <p>Real-time weather powered by Open-Meteo API — no API key needed.</p>
+      </div>
+      <div class="card">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" data-t="selectStateWeather">Select State</label>
+            <select class="form-select" id="weatherState"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="selectCity">Select City</label>
+            <select class="form-select" id="weatherCity"><option>-- Select State first --</option></select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="getWeather()">🌤️ <span data-t="getWeather">Get Weather</span></button>
+      </div>
+      <div id="weatherResult" style="display:none;margin-top:20px"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: CROP ADVISORY
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-crop">
+      <div class="page-header">
+        <h1>🌱 <span data-t="cropAdvisory">Crop Advisory</span></h1>
+        <p data-t="getSoilRec">Get crop recommendations based on soil, season and state.</p>
+      </div>
+      <div class="card">
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label" data-t="soil">Soil Type</label>
+            <select class="form-select" id="cropSoil">
+              <option value="" data-t="selectSoil">-- Select Soil --</option>
+              <option value="Clay">Clay / चिकनी</option>
+              <option value="Sandy">Sandy / बलुई</option>
+              <option value="Loamy">Loamy / दोमट</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="season">Season</label>
+            <select class="form-select" id="cropSeason">
+              <option value="">-- Select Season --</option>
+              <option value="Winter">Rabi / Winter (रबी)</option>
+              <option value="Monsoon">Kharif / Monsoon (खरीफ)</option>
+              <option value="Summer">Zaid / Summer (जायद)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="state">State / Region</label>
+            <select class="form-select" id="cropState"></select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="getCropRecommendation()">🌾 <span data-t="getRecommendation">Get Recommendation</span></button>
+      </div>
+      <div id="cropResult" style="display:none"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: DISEASE DIAGNOSIS
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-disease">
+      <div class="page-header">
+        <h1>🔬 <span data-t="diseaseDiag">Disease Diagnosis</span></h1>
+        <p>Select a symptom to identify the crop disease and get treatment advice.</p>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" data-t="selectSymptom">Select Symptom</label>
+          <select class="form-select" id="diseaseSymptom" style="font-size:0.95rem"></select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="diagnoseDisease()">🔬 <span data-t="diagnose">Diagnose Disease</span></button>
+      </div>
+      <div id="diseaseResult" style="display:none"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: EXPENSE TRACKER
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-expense">
+      <div class="page-header">
+        <h1>💰 <span data-t="expenseTracker">Expense Tracker</span></h1>
+        <p>Track your farm income and expenses. Data saved in your browser.</p>
+      </div>
+
+      <!-- Summary -->
+      <div class="expense-summary mb-24">
+        <div class="exp-box income">
+          <div class="exp-label" data-t="income">Income</div>
+          <div class="exp-amount" id="expSumIncome">₹0.00</div>
+        </div>
+        <div class="exp-box expense">
+          <div class="exp-label" data-t="expense">Expense</div>
+          <div class="exp-amount" id="expSumExpense">₹0.00</div>
+        </div>
+        <div class="exp-box net">
+          <div class="exp-label" data-t="net">Net Balance</div>
+          <div class="exp-amount" id="expSumNet">₹0.00</div>
+        </div>
+      </div>
+
+      <!-- Add forms -->
+      <div class="form-row mb-24">
+        <!-- Add Expense -->
+        <div class="card">
+          <div class="card-title">➖ <span data-t="addExpense">Add Expense</span></div>
+          <div class="form-group">
+            <label class="form-label" data-t="expDesc">Description</label>
+            <input class="form-input" id="expDesc" type="text" data-tp="enterDesc" placeholder="Enter description" maxlength="80"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="amount">Amount (₹)</label>
+            <input class="form-input" id="expAmount" type="number" min="1" data-tp="enterAmount" placeholder="Enter amount"/>
+          </div>
+          <button class="btn btn-danger btn-full" onclick="addExpense()">➖ <span data-t="addExpense">Add Expense</span></button>
+        </div>
+        <!-- Add Income -->
+        <div class="card">
+          <div class="card-title">➕ <span data-t="addIncome">Add Income</span></div>
+          <div class="form-group">
+            <label class="form-label">Source / Description</label>
+            <input class="form-input" id="incDesc" type="text" placeholder="e.g. Crop sale, Subsidy" maxlength="80"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="amount">Amount (₹)</label>
+            <input class="form-input" id="incAmount" type="number" min="1" data-tp="enterAmount" placeholder="Enter amount"/>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="addIncome()">➕ <span data-t="addIncome">Add Income</span></button>
+        </div>
+      </div>
+
+      <!-- Transactions Table -->
+      <div class="card">
+        <div class="flex-between mb-16">
+          <div class="card-title" style="margin-bottom:0" data-t="viewAll">All Transactions</div>
+          <div class="search-box" style="width:240px">
+            <span class="search-icon">🔍</span>
+            <input class="form-input" id="expSearch" data-tp="search" placeholder="Search transactions..." style="padding:8px 8px 8px 36px;font-size:0.85rem"/>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th data-t="id">ID</th>
+                <th data-t="expDesc">Description</th>
+                <th data-t="amount">Amount</th>
+                <th data-t="type">Type</th>
+                <th data-t="date">Date / Action</th>
+              </tr>
+            </thead>
+            <tbody id="expTableBody">
+              <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted)">📋 No transactions yet. Add income or expenses above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: MARKET PRICES
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-market">
+      <div class="page-header">
+        <h1>📈 <span data-t="marketPrices">Market Prices</span></h1>
+        <p>State-wise crop mandi prices and MSP rates across India.</p>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" data-t="selectRegion">Select Region / State</label>
+          <select class="form-select" id="marketState"></select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="getMarketPrices()">📊 <span data-t="getMarketPrice">View Market Prices</span></button>
+      </div>
+      <div id="marketResult" style="display:none;margin-top:20px"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: FERTILIZER & SEED
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-fertilizer">
+      <div class="page-header">
+        <h1>🌿 <span data-t="fertSeed">Fertilizer & Seed</span></h1>
+        <p>Get expert fertilizer dosage and best seed varieties for your crop.</p>
+      </div>
+      <div class="card">
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label" data-t="selectCrop">Select Crop</label>
+            <select class="form-select" id="fertCrop"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="soil">Soil Type</label>
+            <select class="form-select" id="fertSoil">
+              <option value="">-- Select Soil --</option>
+              <option value="Clay">Clay / चिकनी</option>
+              <option value="Sandy">Sandy / बलुई</option>
+              <option value="Loamy">Loamy / दोमट</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="season">Season</label>
+            <select class="form-select" id="fertSeason">
+              <option value="">-- Select Season --</option>
+              <option value="Winter">Rabi / Winter</option>
+              <option value="Monsoon">Kharif / Monsoon</option>
+              <option value="Summer">Zaid / Summer</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="getFertilizerSuggestion()">🌿 <span data-t="getSuggestion">Get Suggestion</span></button>
+      </div>
+      <div id="fertResult" style="display:none;margin-top:20px"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: PEST ALERTS
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-pest">
+      <div class="page-header">
+        <h1>🐛 <span data-t="pestAlerts">Pest Alerts</span></h1>
+        <p>State-wise pest & disease alerts with actionable control measures.</p>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" data-t="selectStateForPest">Select State for Pest Alerts</label>
+          <select class="form-select" id="pestState"></select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="getPestAlerts()">🐛 <span data-t="getPestAlerts">Get Pest Alerts</span></button>
+      </div>
+      <div id="pestResult" style="display:none;margin-top:20px"></div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: EQUIPMENT RENTAL
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-equipment">
+      <div class="page-header">
+        <h1>🚜 <span data-t="equipRental">Equipment Rental</span></h1>
+        <p>Search equipment, get rental tokens, view queues and return equipment.</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" id="equipTab_search" onclick="setEquipTab('search')" data-t="searchEquipment">Search Equipment</button>
+        <button class="tab-btn" id="equipTab_rent" onclick="setEquipTab('rent')" data-t="rentEquipment">Rent / Get Token</button>
+        <button class="tab-btn" id="equipTab_view" onclick="setEquipTab('view')" data-t="viewQueue">View Queue</button>
+        <button class="tab-btn" id="equipTab_return" onclick="setEquipTab('return')" data-t="returnEquipment">Return</button>
+      </div>
+
+      <!-- Search Panel -->
+      <div class="equip-panel" id="equipPanel_search">
+        <div class="card">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" data-t="equipType">Equipment Type</label>
+              <select class="form-select" id="equipSearchType"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-t="state">State</label>
+              <select class="form-select" id="equipSearchState"></select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="searchEquipment()">🔍 <span data-t="searchEquipment">Search Equipment</span></button>
+        </div>
+        <div id="equipSearchResult" style="display:none;margin-top:20px"></div>
+      </div>
+
+      <!-- Rent Panel -->
+      <div class="equip-panel" id="equipPanel_rent" style="display:none">
+        <div class="card">
+          <div class="form-row-3">
+            <div class="form-group">
+              <label class="form-label" data-t="equipType">Equipment Type</label>
+              <select class="form-select" id="equipRentType"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-t="state">State</label>
+              <select class="form-select" id="equipRentState"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-t="farmerName">Your Name</label>
+              <input class="form-input" id="equipRentName" type="text" data-tp="enterName" placeholder="Enter your name"/>
+            </div>
+          </div>
+          <button class="btn btn-gold btn-full" onclick="rentEquipment()">🎫 <span data-t="rentEquipment">Get Token</span></button>
+        </div>
+        <div id="equipRentResult" style="display:none;margin-top:20px"></div>
+      </div>
+
+      <!-- View Queue Panel -->
+      <div class="equip-panel" id="equipPanel_view" style="display:none">
+        <div class="card">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" data-t="equipType">Equipment Type</label>
+              <select class="form-select" id="equipViewType"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-t="state">State</label>
+              <select class="form-select" id="equipViewState"></select>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-full" onclick="viewQueue()">👁️ <span data-t="viewQueue">View Queue</span></button>
+        </div>
+        <div id="equipViewResult" style="display:none;margin-top:20px"></div>
+      </div>
+
+      <!-- Return Panel -->
+      <div class="equip-panel" id="equipPanel_return" style="display:none">
+        <div class="card">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" data-t="equipType">Equipment Type</label>
+              <select class="form-select" id="equipReturnType"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-t="state">State</label>
+              <select class="form-select" id="equipReturnState"></select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="returnEquipment()">✅ <span data-t="returnEquipment">Return Equipment</span></button>
+        </div>
+        <div id="equipReturnResult" style="display:none;margin-top:20px"></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════
+         SECTION: FARMER SCHEMES
+         ════════════════════════════════════════ -->
+    <section class="section" id="section-schemes">
+      <div class="page-header">
+        <h1>🏛️ <span data-t="farmerSchemes">Farmer Schemes</span></h1>
+        <p>Check your eligibility for 17+ central and state government schemes.</p>
+      </div>
+      <div class="card">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" data-t="enterIncome">Annual Income (₹)</label>
+            <input class="form-input" id="schemeIncome" type="number" min="0" data-tp="enterAnnualIncome" placeholder="e.g. 150000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-t="state">Your State</label>
+            <select class="form-select" id="schemeState"></select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="checkSchemes()">🏛️ <span data-t="checkEligibility">Check Eligibility</span></button>
+      </div>
+      <div id="schemesResult" style="display:none;margin-top:20px"></div>
+    </section>
+
+  </main><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- Data files -->
+<script src="data/crops.js"></script>
+<script src="data/diseases.js"></script>
+<script src="data/fertilizers.js"></script>
+<script src="data/portal-data.js"></script>
+<!-- Main App -->
+<script src="app.js"></script>
+
+</body>
+</html>
